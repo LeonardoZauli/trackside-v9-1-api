@@ -99,6 +99,9 @@ ALLOWED_ORIGINS = [o.strip() for o in _origins_raw.split(",") if o.strip()]
 SIGNATURE_MAX_AGE_SECONDS = 60
 RATE_LIMIT_PER_MINUTE = 60
 VERSION = "9.1.0-metodo-nuovo"
+# Prefisso applicato agli endpoint applicativi (NON a /health, che resta in radice
+# per l'health check di Render). Sovrascrivibile con la variabile API_PREFIX ("" = nessun prefisso).
+API_PREFIX = os.environ.get("API_PREFIX", "/api/v1").rstrip("/")
 
 DOW_IT  = {0: "lunedì", 1: "martedì", 2: "mercoledì", 3: "giovedì", 4: "venerdì", 5: "sabato", 6: "domenica"}
 MESE_IT = {1: "gennaio", 2: "febbraio", 3: "marzo", 4: "aprile", 5: "maggio", 6: "giugno",
@@ -697,7 +700,7 @@ def health():
     }
 
 
-@app.get("/prossima-uscita")
+@app.get(f"{API_PREFIX}/prossima-uscita")
 def prossima_uscita(use_gap: bool = Query(True)):
     w = forecaster.next_release_dates(1)[0]
     cnt = forecaster.predict_count(w)
@@ -709,7 +712,7 @@ def prossima_uscita(use_gap: bool = Query(True)):
             "tema_principale": tema[0][0] if tema else None, "metodo": "calendario Lun/Gio"}
 
 
-@app.get("/prossima-uscita/prodotti", dependencies=[Depends(verify_signature)])
+@app.get(f"{API_PREFIX}/prossima-uscita/prodotti", dependencies=[Depends(verify_signature)])
 def prossima_uscita_prodotti(top_n: int = Query(None, ge=1, le=100)):
     """Prossima uscita CON prodotti e prezzi previsti (lista completa).
 
@@ -720,7 +723,7 @@ def prossima_uscita_prodotti(top_n: int = Query(None, ge=1, le=100)):
     return forecaster.forecast_next_release(top_n=top_n)
 
 
-@app.get("/prossime-uscite", dependencies=[Depends(verify_signature)])
+@app.get(f"{API_PREFIX}/prossime-uscite", dependencies=[Depends(verify_signature)])
 def prossime_uscite(n: int = Query(3, ge=1, le=10)):
     today = pd.Timestamp(datetime.now().date())
     results = []
@@ -744,7 +747,7 @@ def prossime_uscite(n: int = Query(3, ge=1, le=10)):
             "prossime_uscite": results}
 
 
-@app.get("/prodotti", dependencies=[Depends(verify_signature)])
+@app.get(f"{API_PREFIX}/prodotti", dependencies=[Depends(verify_signature)])
 def tutti_i_prodotti(cerca: str = Query(None), mese: int = Query(None, ge=1, le=12),
                      ordina: str = Query("frequenza"), limit: int = Query(100, ge=1, le=1000),
                      offset: int = Query(0, ge=0)):
@@ -784,13 +787,13 @@ def tutti_i_prodotti(cerca: str = Query(None), mese: int = Query(None, ge=1, le=
             "prodotti": agg[offset: offset + limit]}
 
 
-@app.get("/search-prodotti", dependencies=[Depends(verify_signature)])
+@app.get(f"{API_PREFIX}/search-prodotti", dependencies=[Depends(verify_signature)])
 def search_prodotti(q: str = Query(..., min_length=2), limit: int = Query(10, ge=1, le=50)):
     forecaster._require_df()
     return {"query": q, "risultati": _find_product_matches(q, limit)}
 
 
-@app.get("/previsione-giorno/{data}", dependencies=[Depends(verify_signature)])
+@app.get(f"{API_PREFIX}/previsione-giorno/{{data}}", dependencies=[Depends(verify_signature)])
 def previsione_giorno(data: str, top_n: int = Query(30, ge=5, le=100)):
     try:
         target = datetime.strptime(data, "%Y-%m-%d")
@@ -826,7 +829,7 @@ def previsione_giorno(data: str, top_n: int = Query(30, ge=5, le=100)):
     }
 
 
-@app.get("/prodotto/{nome}", dependencies=[Depends(verify_signature)])
+@app.get(f"{API_PREFIX}/prodotto/{{nome}}", dependencies=[Depends(verify_signature)])
 def previsione_prodotto(nome: str):
     fam = forecaster.resolve_family(nome)
     if fam is None:
