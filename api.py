@@ -876,4 +876,6 @@ if __name__ == "__main__":
         print("⚠️  Stai usando la chiave di default! Imposta API_SECRET in produzione.")
     print(f"🔒 Ambiente: {ENV} | Modello: {VERSION} (bundle v{forecaster.bundle_version})")
     print(f"📊 Famiglie candidate: {len(forecaster.cands)}")
-    uvicorn.run(app, host="0.0.0.0", port=8000)
+    # Render (e altri PaaS) assegnano la porta tramite la variabile $PORT.
+    port = int(os.environ.get("PORT", "8000"))
+    uvicorn.run(app, host="0.0.0.0", port=port)

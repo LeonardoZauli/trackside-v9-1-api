@@ -1,0 +1,19 @@
+services:
+  - type: web
+    name: trackside-v9-1-api
+    runtime: python
+    plan: free                       # cambia in 'starter' se va in OOM o per evitare lo spin-down
+    region: frankfurt                # più vicino all'Italia (oregon/ohio/singapore le altre)
+    buildCommand: "pip install -r requirements.txt"
+    startCommand: "uvicorn api:app --host 0.0.0.0 --port $PORT"
+    healthCheckPath: /health
+    autoDeploy: true                 # ogni push su main fa il redeploy
+    envVars:
+      - key: ENV
+        value: production
+      - key: API_SECRET
+        generateValue: true          # Render genera una chiave segreta sicura
+      - key: ALLOWED_ORIGINS
+        value: "https://tuosito.com" # metti il/i dominio/i del tuo frontend
+      - key: PYTHON_VERSION
+        value: "3.12.7"              # fissa la versione (i wheel LightGBM devono combaciare)
