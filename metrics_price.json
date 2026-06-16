@@ -1,0 +1,60 @@
+{
+  "model": "lightgbm_regression_l1_log1p",
+  "target": "price_eur",
+  "split": "temporal_last_15pct",
+  "metrics_model": {
+    "MAE": 7.5784,
+    "RMSE": 16.822,
+    "sMAPE": 35.31,
+    "n": 941
+  },
+  "metrics_baseline_prior_mean": {
+    "MAE": 8.1692,
+    "RMSE": 15.8425,
+    "sMAPE": 37.15,
+    "n": 941
+  },
+  "improvement_MAE_pct": 7.2,
+  "top_features": [
+    {
+      "feature": "price_prior_mean",
+      "gain": 58433.88233112916
+    },
+    {
+      "feature": "fam_days_since_last",
+      "gain": 11121.26723767817
+    },
+    {
+      "feature": "title_len",
+      "gain": 5883.0915917009115
+    },
+    {
+      "feature": "fam_prior_count",
+      "gain": 4608.785938970745
+    },
+    {
+      "feature": "year",
+      "gain": 2357.961719483137
+    },
+    {
+      "feature": "week",
+      "gain": 1867.6998765496537
+    },
+    {
+      "feature": "cos_week",
+      "gain": 1652.0373183488846
+    },
+    {
+      "feature": "sin_week",
+      "gain": 1423.314005047083
+    },
+    {
+      "feature": "title_nwords",
+      "gain": 1361.5462181568146
+    },
+    {
+      "feature": "attr_capacity_ah",
+      "gain": 1163.8869134187698
+    }
+  ]
+}
